@@ -1,0 +1,25 @@
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ng-container *ngIf="items?.length; else auto">
+    <ng-container *ngFor="let c of items; let last = last">
+      <a *ngIf="!last && (c.commands || c.url)" [routerLink]="c.commands || c.url"
+        [queryParams]="c.queryParams || null">
+        {{ c.label }}
+      </a>
+      <span *ngIf="last || (!c.commands && !c.url)" class="active">{{ c.label }}</span>
+      <span class="sep" *ngIf="!last">/</span>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #auto>
+    <ng-container *ngIf="crumbs$ | async as crumbs">
+      <ng-container *ngFor="let c of crumbs; let last = last">
+        <a *ngIf="!last && (c.commands || c.url)" [routerLink]="c.commands || c.url"
+          [queryParams]="c.queryParams || null">
+          {{ c.label }}
+        </a>
+        <span *ngIf="last || (!c.commands && !c.url)" class="active">{{ c.label }}</span>
+        <span class="sep" *ngIf="!last">/</span>
+      </ng-container>
+    </ng-container>
+  </ng-template>
+</nav>

@@ -1,0 +1,70 @@
+{
+  "app": {
+    "title": "Défi Front-End Redstor"
+  },
+
+  "header": { "lang": { "en": "Anglais", "fr": "Français" } },
+
+  "nav": {
+    "home": "Accueil",
+    "collection": "Collection",
+    "photo": "Photo"
+  },
+
+  "breadcrumbs": {
+    "home": "Accueil",
+    "collection": "Collection",
+    "photo": "Photo"
+  },
+
+  "home": {
+    "empty": {
+      "title": "Aucune collection trouvée",
+      "subtitle": "Essayez de nouveau plus tard."
+    },
+    "pager": {
+      "previous": "Précédent",
+      "next": "Suivant",
+      "page": "Page {{page}}"
+    }
+  },
+
+  "collection": {
+    "empty": {
+      "title": "Aucune photo dans cette collection",
+      "subtitle": "Essayez une autre collection ou revenez plus tard."
+    },
+    "likes": "{{count}} j'aime"
+  },
+
+  "photo": {
+    "untitled": "Photo sans titre",
+    "unknownCreator": "Créateur inconnu",
+    "likes": "{{count}} j'aime",
+    "views": "{{count}} vues",
+    "back": "Retour à la collection"
+  },
+
+  "mediaCard": {
+    "openCollection": "Ouvrir la collection {{name}}",
+    "openPhoto": "Ouvrir la photo"
+  },
+
+  "common": {
+    "retry": "Réessayer"
+  },
+
+  "errors": {
+    "collections": "Impossible de charger les collections. Veuillez réessayer.",
+    "collectionPhotos": "Impossible de charger les photos de cette collection. Veuillez réessayer.",
+    "photo": "Impossible de charger les détails de la photo. Veuillez réessayer."
+  },
+
+  "error": {
+    "generic": "Une erreur est survenue. Veuillez réessayer."
+  },
+
+  "skeleton": {
+    "loading": "Chargement..."
+  }
+}

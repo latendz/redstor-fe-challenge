@@ -1,31 +1,37 @@
-<!-- toDo Could you optimise this piece of code? -->
-<mat-toolbar>
-  <span>Redstor FE Challenger</span>
-</mat-toolbar>
+<app-breadcrumbs></app-breadcrumbs>
 
-<!-- toDo Could you optimise this piece of code? -->
-<div class="breadcrumbs">
-  <a routerLink="/"><span>Collections</span></a>
-  <span>></span>
-  <a class="active"><span>Collection</span></a>
-</div>
+<section class="layout-container">
+  <mat-progress-bar *ngIf="isLoading$ | async" mode="indeterminate"></mat-progress-bar>
 
-<div class="layout-container">
-  <!-- toDo Could you optimise this piece of code? -->
-  <mat-progress-bar *ngIf="isLoading$ | async"></mat-progress-bar>
+   <!-- shared error block (only visible when not loading and error present) -->
+  <app-error-state [loading]="(isLoading$ | async) ?? false" [error]="(error$ | async) ?? null"
+    [retryLabel]="'common.retry' | transloco : { default: 'Retry' }" (retry)="reload()">
+  </app-error-state>
 
-  <div class="gallery">
-    <!-- toDO Could you improve the styling to be responsive? -->
-    <ng-container *ngFor="let photo of photos$ | async">
-      <mat-card class="gallery-item thumbnails" (click)="handleGotoPhoto(photo)">
-        <img mat-card-image [src]="photo.urls.small" [alt]="photo.alt_description" />
-        <mat-card-content fxLayout="row" fxLayoutAlign="end" fxLayoutGap="12px">
-          <p>
-            <mat-icon inline>favorite</mat-icon>
-            {{ photo.likes }} likes
-          </p>
-        </mat-card-content>
-      </mat-card>
-    </ng-container>
-  </div>
-</div>
+  <ng-container *ngIf="vm$ | async as vm">
+    <div class="empty" *ngIf="vm.photos.length === 0">
+      <h3>{{ 'collection.empty.title' | transloco }}</h3>
+      <p>{{ 'collection.empty.subtitle' | transloco }}</p>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid" *ngIf="vm.photos.length > 0">
+      <app-media-card *ngFor="let p of vm.photos; trackBy: trackById" [card]="toPhotoCard(p, vm.collectionId)"
+        [queryParams]="{ cp: vm.page, hp: homePage }" class="mat-elevation-z4">
+      </app-media-card>
+    </div>
+
+    <!-- Pager -->
+    <div class="pager" *ngIf="vm.photos.length > 0">
+      <button mat-button (click)="prevPage()" [disabled]="!vm.canPrev" aria-label="Previous page">
+        {{ 'home.pager.previous' | transloco }}
+      </button>
+
+      <span>{{ 'home.pager.page' | transloco : { page: vm.page } }}</span>
+
+      <button mat-button (click)="nextPage()" [disabled]="!vm.canNext" aria-label="Next page">
+        {{ 'home.pager.next' | transloco }}
+      </button>
+    </div>
+  </ng-container>
+</section>

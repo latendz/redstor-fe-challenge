@@ -1,0 +1,45 @@
+<a *ngIf="card.routerLink; else buttonTpl" class="mc-tile" [ngClass]="'v-' + card.variant"
+  [routerLink]="card.routerLink" [queryParams]="queryParams || null" [queryParamsHandling]="queryParamsHandling || null"
+  [attr.aria-label]="ariaLabel">
+  <div class="thumb">
+    <img [src]="card.imageUrl" [alt]="card.alt || 'image'" [attr.loading]="lazy ? 'lazy' : null" />
+
+    <!-- Photo likes -->
+    <div class="badge top-right" *ngIf="likes !== null" aria-hidden="true">
+      <mat-icon inline>favorite</mat-icon>
+      <span>{{ likes }}</span>
+    </div>
+
+    <!-- Collection title -->
+    <div class="badge bottom-left" *ngIf="title">
+      <span class="title">{{ title }}</span>
+    </div>
+
+    <!-- Detail chips -->
+    <div class="chips bottom-left" *ngIf="chips.length > 0">
+      <span class="chip" *ngFor="let c of chips">{{ c }}</span>
+    </div>
+  </div>
+</a>
+
+<ng-template #buttonTpl>
+  <button type="button" class="mc-tile" [ngClass]="'v-' + card.variant" (click)="onClick()"
+    [attr.aria-label]="ariaLabel">
+    <div class="thumb">
+      <img [src]="card.imageUrl" [alt]="card.alt || 'image'" [attr.loading]="lazy ? 'lazy' : null" />
+
+      <div class="badge top-right" *ngIf="likes !== null" aria-hidden="true">
+        <mat-icon inline>favorite</mat-icon>
+        <span>{{ likes }}</span>
+      </div>
+
+      <div class="badge bottom-left" *ngIf="title">
+        <span class="title">{{ title }}</span>
+      </div>
+
+      <div class="chips bottom-left" *ngIf="chips.length > 0">
+        <span class="chip" *ngFor="let c of chips">{{ c }}</span>
+      </div>
+    </div>
+  </button>
+</ng-template>

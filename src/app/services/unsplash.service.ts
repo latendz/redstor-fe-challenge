@@ -1,40 +1,35 @@
 import { Injectable } from '@angular/core';
 import { createApi } from 'unsplash-js';
-import { ApiResponse } from 'unsplash-js/dist/helpers/response';
-import { from, Observable } from 'rxjs';
-import { Full } from 'unsplash-js/dist/methods/photos/types';
 import { environment } from '@environments/environment';
-import { ICollection, IPhoto } from '@app/interfaces';
+import { Observable, from } from 'rxjs';
+import { map } from 'rxjs/operators';
 
-@Injectable({
-  providedIn: 'root'
-})
+import { ICollection } from '@app/interfaces/collection.interface';
+import { IPhoto } from '@app/interfaces/photo.interface';
+
+@Injectable({ providedIn: 'root' })
 export class UnsplashService {
-  api;
+ 
+  private readonly api = createApi({
+    accessKey: environment.unsplashAccessKey,
+    fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, init),
+  });
 
-  constructor() {
-    this.api = createApi({ accessKey: environment.unsplashAccessKey });
+  listCollections(page = 1, perPage = 12): Observable<ICollection[]> {
+    return from(this.api.collections.list({ page, perPage })).pipe(
+      map(res => res.response?.results ?? [])
+    );
   }
 
-  listCollections(): Observable<
-    ApiResponse<{
-      results: ICollection[];
-      total: number;
-    }>
-  > {
-    return from(this.api.collections.list({}));
+  listCollectionPhotos(collectionId: string, page = 1, perPage = 12): Observable<IPhoto[]> {
+    return from(this.api.collections.getPhotos({ collectionId, page, perPage })).pipe(
+      map(res => res.response?.results ?? [])
+    );
   }
 
-  listCollectionPhotos(id: string): Observable<
-    ApiResponse<{
-      results: IPhoto[];
-      total: number;
-    }>
-  > {
-    return from(this.api.collections.getPhotos({ collectionId: id }));
-  }
-
-  getPhoto(id: string): Observable<ApiResponse<Full>> {
-    return from(this.api.photos.get({ photoId: id }));
+  getPhoto(photoId: string): Observable<IPhoto> {
+    return from(this.api.photos.get({ photoId })).pipe(
+      map(res => res.response as unknown as IPhoto)
+    );
   }
 }

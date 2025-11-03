@@ -1,0 +1,67 @@
+:host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1100;
+  display: block;
+}
+
+:root {
+  --toolbar-h: 64px;
+  --crumbs-h: 44px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --toolbar-h: 56px;
+    --crumbs-h: 40px;
+  }
+}
+
+.app-toolbar {
+  height: var(--toolbar-h);
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  white-space: nowrap;
+  overflow: hidden;
+  gap: 8px;
+  padding-top: env(safe-area-inset-top); 
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;                 
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    margin-left: .25rem;
+    font-weight: 700;
+    letter-spacing: .2px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .spacer {
+    flex: 0 0 auto;
+  }
+
+  .lang-label {
+    display: inline-block;
+    min-width: 72px;
+    @media (max-width: 420px) {
+      display: none;
+      min-width: 0;
+    }
+  }
+}
+
+
+:host ::ng-deep a,
+:host ::ng-deep button {
+  &:focus-visible {
+    outline: 2px solid #80cbc4;
+    outline-offset: 2px;
+  }
+}

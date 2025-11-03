@@ -1,0 +1,70 @@
+{
+  "app": {
+    "title": "Redstor FE Challenger"
+  },
+
+  "header": { "lang": { "en": "English", "fr": "Français" } },
+
+  "nav": {
+    "home": "Home",
+    "collection": "Collection",
+    "photo": "Photo"
+  },
+
+  "breadcrumbs": {
+    "home": "Home",
+    "collection": "Collection",
+    "photo": "Photo"
+  },
+
+  "home": {
+    "empty": {
+      "title": "No collections found",
+      "subtitle": "Try again later."
+    },
+    "pager": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}}"
+    }
+  },
+
+  "collection": {
+    "empty": {
+      "title": "No photos in this collection",
+      "subtitle": "Try another collection or come back later."
+    },
+    "likes": "{{count}} likes"
+  },
+
+  "photo": {
+    "untitled": "Untitled photo",
+    "unknownCreator": "Unknown creator",
+    "likes": "{{count}} likes",
+    "views": "{{count}} views",
+    "back": "Back to Collection"
+  },
+
+  "mediaCard": {
+    "openCollection": "Open collection {{name}}",
+    "openPhoto": "Open photo"
+  },
+
+  "common": {
+    "retry": "Retry"
+  },
+
+  "errors": {
+    "collections": "Unable to load collections. Please try again.",
+    "collectionPhotos": "Unable to load photos for this collection. Please try again.",
+    "photo": "Unable to load the photo details. Please try again."
+  },
+
+  "error": {
+    "generic": "Something went wrong. Please try again."
+  },
+
+  "skeleton": {
+    "loading": "Loading..."
+  }
+}

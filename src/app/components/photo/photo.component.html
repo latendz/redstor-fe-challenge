@@ -1,53 +1,63 @@
-<!-- toDo Could you optimise this piece of code? -->
-<mat-toolbar>
-  <span>Redstor FE Challenger</span>
-</mat-toolbar>
+<app-breadcrumbs></app-breadcrumbs>
 
-<!-- toDo Could you optimise this piece of code? -->
-<div class="breadcrumbs">
-  <a routerLink="/"><span>Collections</span></a>
-  <span>></span>
-  <a (click)="handleGotoCollection()"><span>Collection</span></a>
-  <span>></span>
-  <a class="active"><span>Photo</span></a>
-</div>
+<section class="photo-page">
+  <mat-progress-bar *ngIf="isLoading$ | async" mode="indeterminate"></mat-progress-bar>
 
-<div class="layout-container">
-  <!-- toDo Could you optimise this piece of code? -->
-  <mat-progress-bar *ngIf="isLoading$ | async"></mat-progress-bar>
+  <!-- Shared error (only shows when NOT loading and error present) -->
+  <app-error-state [loading]="(isLoading$ | async) ?? false" [error]="(error$ | async) ?? ''"
+    [retryLabel]="'common.retry' | transloco" (retry)="reload()">
+  </app-error-state>
 
-  <div class="gallery" fxLayout.sm="column">
-    <!-- toDO Could you improve the styling to be responsive? -->
-    <mat-card *ngIf="photo$ | async as photo" class="preview">
-      <!-- toDO Why is throwing some console errors? -->
+  <ng-container *ngIf="photo$ | async as p; else errorTpl">
+    <div class="content">
+      <div class="meta">
+        <h1 class="title">
+          {{ p.description || p.alt_description || ('photo.untitled' | transloco) }}
+        </h1>
 
-      <mat-card-header>
-        <img mat-card-avatar [src]="photo.user.profile_image.medium" />
-        <mat-card-title>{{ photo.user.first_name }} {{ photo.user.last_name }}</mat-card-title>
-        <mat-card-subtitle *ngIf="photo.user.location">
-          <mat-icon inline>where_to_vote</mat-icon>
-          {{ photo.user.location }}
-        </mat-card-subtitle>
-      </mat-card-header>
+        <div class="user">
+          <img class="avatar" [src]="p.user?.profile_image?.medium || ''" alt="User avatar" />
+          <div class="user-text">
+            <div class="name">
+              {{ p.user?.name || ('photo.unknownCreator' | transloco) }}
+            </div>
 
-      <mat-card-content>
-        <div>
-          <div>
-            <!-- toDO Is there another way to do this operation? -->
-            <p>{{ photo.description?.charAt(0)?.toUpperCase() }}{{ photo.description?.slice(1) }}</p>
-          </div>
-          <div fxLayout="row" fxLayoutGap="12px" fxLayoutAlign="end">
-            <p fxLayoutAlign="center">
-              <mat-icon inline>favorite</mat-icon>
-              {{ photo.likes }} likes &nbsp;|&nbsp;&nbsp;
-              <mat-icon inline>visibility</mat-icon>
-              {{ photo.views }} views
-            </p>
+            <div class="location" *ngIf="p.user?.location as loc">
+              <mat-icon inline>location_on</mat-icon>
+              {{ loc }}
+            </div>
           </div>
         </div>
-      </mat-card-content>
 
-      <img mat-card-image [src]="photo.urls.full" [alt]="photo.alt_description" />
-    </mat-card>
-  </div>
-</div>
+        <div class="chips">
+          <span class="chip">
+            <mat-icon inline>favorite</mat-icon>
+            {{ 'photo.likes' | transloco : { count: (p.likes || 0) | number } }}
+          </span>
+
+          <span class="chip">
+            <mat-icon inline>visibility</mat-icon>
+            {{ 'photo.views' | transloco : { count: (p.views || 0) | number } }}
+          </span>
+
+          <!-- <span class="chip swatch">
+            <span class="dot" [style.background]="p.color || '#333'"></span>
+            {{ p.color || '#333' }}
+          </span> -->
+        </div>
+      </div>
+
+      <div class="hero">
+        <img [src]="p.urls?.regular || p.urls?.full || ''"
+          [alt]="p.alt_description || p.description || ('photo.untitled' | transloco)" loading="eager" />
+      </div>
+    </div>
+  </ng-container>
+
+  
+  <ng-template #errorTpl>
+    <div class="error">
+      {{ 'error.generic' | transloco }}
+    </div>
+  </ng-template>
+</section>

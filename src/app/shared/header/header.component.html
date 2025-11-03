@@ -1,0 +1,24 @@
+<mat-toolbar color="primary" class="app-toolbar">
+  <button mat-icon-button routerLink="/" aria-label="Go home">
+    <mat-icon>home</mat-icon>
+  </button>
+
+  <span class="brand" routerLink="/">{{ 'app.title' | transloco }}</span>
+  <span class="spacer"></span>
+
+  <button mat-button [matMenuTriggerFor]="langMenu" aria-label="Change language">
+    <mat-icon>language</mat-icon>
+    <span class="lang-label">{{ activeLangLabel }}</span>
+  </button>
+
+  <mat-menu #langMenu="matMenu">
+    <button mat-menu-item (click)="setLang('en')">
+      {{ 'header.lang.en' | transloco }}
+      <mat-icon *ngIf="activeLang === 'en'">check</mat-icon>
+    </button>
+    <button mat-menu-item (click)="setLang('fr')">
+      {{ 'header.lang.fr' | transloco }}
+      <mat-icon *ngIf="activeLang === 'fr'">check</mat-icon>
+    </button>
+  </mat-menu>
+</mat-toolbar>

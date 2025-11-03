@@ -1,0 +1,30 @@
+<mat-card class="error-card" role="alert" *ngIf="visible">
+  <div class="row">
+    <mat-icon class="icon" aria-hidden="true">
+      {{ notFound ? 'search_off' : icon }}
+    </mat-icon>
+
+    <div class="text">
+      <div class="title">
+        {{ notFound ? 'Page Not Found' : 'Oops, something went wrong' }}
+      </div>
+
+      <div class="message">
+        <span *ngIf="notFound">
+          The page you’re looking for does not exist or has been removed.
+        </span>
+        <span *ngIf="!notFound">
+          {{ error }}
+        </span>
+      </div>
+
+      <button *ngIf="notFound" mat-raised-button color="primary" aria-label="Back to Home" routerLink="/">
+        Back to Home
+      </button>
+
+      <button *ngIf="!notFound && retryLabel" mat-stroked-button color="primary" (click)="onRetry()" aria-label="Retry">
+        {{ retryLabel }}
+      </button>
+    </div>
+  </div>
+</mat-card>

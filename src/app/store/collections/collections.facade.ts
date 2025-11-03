@@ -1,16 +1,27 @@
-import { Injectable, Signal, inject } from '@angular/core';
-import { ICollection } from '@app/interfaces';
+import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { CollectionsSelectors } from './collections.selectors';
 import { CollectionsActions } from './collections.actions';
+import * as Selectors from './collections.selectors';
+import { Observable } from 'rxjs';
+import { MediaCardCollection } from '@app/shared/media-card/card.models';
 
 @Injectable({ providedIn: 'root' })
 export class CollectionsFacade {
-  private readonly store: Store = inject(Store);
+  private readonly store = inject(Store);
 
-  readonly collections$: Signal<ICollection[]> = this.store.selectSignal(CollectionsSelectors.selectCollections);
+  load(page: number, perPage: number, force = false): void {
+    this.store.dispatch(CollectionsActions.loadCollections({ page, perPage, force }));
+  }
 
-  loadCollections() {
-    this.store.dispatch(CollectionsActions.loadCollections());
+  collections$(page: number, perPage: number): Observable<MediaCardCollection[]> {
+    return this.store.select(Selectors.selectCollectionsCards(page, perPage));
+  }
+
+  loading$(page: number, perPage: number): Observable<boolean> {
+    return this.store.select(Selectors.selectLoading(page, perPage));
+  }
+
+  error$(page: number, perPage: number): Observable<string | null> {
+    return this.store.select(Selectors.selectError(page, perPage));
   }
 }

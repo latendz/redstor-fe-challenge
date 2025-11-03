@@ -1,33 +1,78 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IPhoto } from '@app/interfaces';
 import { UnsplashService } from '@app/services';
-import { BehaviorSubject, Observable, map } from 'rxjs';
+import { Observable, Subject, combineLatest, of, merge } from 'rxjs';
+import {
+  catchError,
+  filter,
+  map,
+  shareReplay,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
-// toDo Is there a way to improve the rendering strategy in this component?
 @Component({
   selector: 'app-photo',
-  templateUrl: './photo.component.html'
+  templateUrl: './photo.component.html',
+  styleUrls: ['./photo.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PhotoComponent implements OnInit {
-  private readonly unsplashService: UnsplashService = inject(UnsplashService);
-  private readonly router: Router = inject(Router);
-  private readonly activatedRoute: ActivatedRoute = inject(ActivatedRoute);
+export class PhotoComponent {
+  private readonly api = inject(UnsplashService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  
+  readonly collectionId: string = this.route.snapshot.paramMap.get('collectionId') ?? '';
 
-  readonly photo$: BehaviorSubject<IPhoto> = new BehaviorSubject<IPhoto>({} as IPhoto);
-  readonly isLoading$: Observable<boolean> = this.photo$.pipe(map(p => !p));
+  private readonly reload$ = new Subject<void>();
 
-  ngOnInit(): void {
-    const photoId = this.activatedRoute.snapshot.params['photoId'];
+  private readonly errorSubject = new Subject<string | null>();
+  readonly error$: Observable<string> = this.errorSubject.asObservable().pipe(
+    map(err => err ?? ''),
+    startWith('')
+  );
 
-    this.unsplashService.getPhoto(photoId).subscribe(photo => {
-      // toDo Is there a better way to improve this object mapping?
-      this.photo$.next(photo.response as unknown as IPhoto);
-    });
+  private readonly photoId$ = this.route.paramMap.pipe(
+    map(p => p.get('photoId')),
+    filter((id): id is string => !!id)
+  );
+
+  readonly photo$: Observable<IPhoto | null> = combineLatest([
+    this.photoId$,
+    this.reload$.pipe(startWith<void>(undefined))
+  ]).pipe(
+    tap(() => this.errorSubject.next(null)), 
+    switchMap(([id]) =>
+      this.api.getPhoto(id).pipe(
+        catchError(() => {
+          this.errorSubject.next(
+            this.transloco.translate('errors.photo', {
+              defaultValue: 'Unable to load photo.'
+            })
+          );
+          return of(null);
+        })
+      )
+    ),
+    shareReplay({ bufferSize: 1, refCount: false })
+  );
+
+  readonly isLoading$: Observable<boolean> = merge(
+    merge(this.photoId$, this.reload$).pipe(map(() => true)),
+    this.photo$.pipe(map(() => false))
+  ).pipe(startWith(true));
+
+  reload(): void {
+    this.reload$.next();
   }
 
-  handleGotoCollection() {
-    const collectionId = this.activatedRoute.snapshot.params['collectionId'];
-    return this.router.navigate(['collection', collectionId]);
+  handleGotoCollection(): void {
+    if (this.collectionId) {
+      this.router.navigate(['collection', this.collectionId], { queryParamsHandling: 'merge' });
+    }
   }
 }

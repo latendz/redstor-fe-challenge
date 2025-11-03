@@ -1,10 +1,19 @@
-import { ICollection } from '@app/interfaces';
-import { createAction } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
+import { ICollection } from '@app/interfaces/collection.interface'; // raw Unsplash type
 
-export namespace CollectionsActions {
-  export const loadCollections = createAction('[Collections] Load Collections');
-  export const loadCollectionsSuccess = createAction('[Collections] Load Collections success', (collections: ICollection[]) => ({
-    collections
-  }));
-  export const loadCollectionsFailure = createAction('[Collections] Load Collections failure');
-}
+export const CollectionsActions = {
+  loadCollections: createAction(
+    '[Collections] Load Page',
+    props<{ page: number; perPage: number; force?: boolean }>()
+  ),
+
+  loadCollectionsSuccess: createAction(
+    '[Collections] Load Page Success',
+    props<{ key: string; data: ICollection[]; fetchedAt: number }>() // store raw data
+  ),
+
+  loadCollectionsFailure: createAction(
+    '[Collections] Load Page Failure',
+    props<{ key: string; error: string }>()
+  ),
+};

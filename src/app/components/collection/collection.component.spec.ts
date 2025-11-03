@@ -1,28 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { CollectionComponent } from './collection.component';
-import { provideMockStore } from '@ngrx/store/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
+import { provideI18n } from '../../test-helpers/transloco-testing';
+import { CollectionComponent } from './collection.component';
+import { UnsplashService } from '@app/services/unsplash.service';
+import { createUnsplashMock } from '@app/test-helpers/unsplash-mock';
 
 describe('CollectionComponent', () => {
-  let component: CollectionComponent;
   let fixture: ComponentFixture<CollectionComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideMockStore()],
       declarations: [CollectionComponent],
-      imports: [RouterTestingModule.withRoutes([])]
+      imports: [RouterTestingModule, provideI18n()],
+      providers: [{ provide: UnsplashService, useValue: createUnsplashMock() }],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(CollectionComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

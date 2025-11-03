@@ -9,3 +9,10 @@ body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+/* Heights for toolbar (desktop/mobile) */
+:root { --toolbar-h: 64px; }
+@media (max-width:600px){ :root { --toolbar-h: 56px; } }
+
+/* Push all routed content below the fixed toolbar */
+body { padding-top: var(--toolbar-h); }
